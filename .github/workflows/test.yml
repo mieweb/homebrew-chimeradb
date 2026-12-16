@@ -1,0 +1,46 @@
+name: Install from the public tap
+
+on:
+  push:
+    branches: [main]
+    paths: ["Formula/**", ".github/workflows/test.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  install:
+    name: Apple Silicon / ${{ matrix.formula }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        formula: [chimeradb, chimeradb@10.11]
+    env:
+      FORMULA: ${{ matrix.formula }}
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Install and test the public formula
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          brew update
+          brew tap mieweb/chimeradb
+          qualified="mieweb/chimeradb/$FORMULA"
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula mieweb/chimeradb/chimeradb mieweb/chimeradb/chimeradb@10.11
+          fi
+          brew install "$qualified"
+          brew test "$qualified"
+          prefix=$(brew --prefix "$qualified")
+          trap 'brew services stop "$qualified"' EXIT
+          brew services run "$qualified"
+          for ((i=0; i<120; i++)); do
+            if "$prefix/bin/chimeradb" status --protocol=socket --user="$(id -un)"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
