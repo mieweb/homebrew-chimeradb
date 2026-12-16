@@ -6,16 +6,22 @@ This tap builds ChimeraDB on macOS. Choose `chimeradb` for MariaDB 11.8 or `chim
 
 ```sh
 brew tap mieweb/chimeradb
-brew install mieweb/chimeradb/chimeradb
-brew services start mieweb/chimeradb/chimeradb
-chimeradb status
 ```
 
-For MariaDB 10.11, use `mieweb/chimeradb/chimeradb@10.11` in the install and service commands. If Homebrew requires formula trust, review the two files in `Formula/` and run the following before installation. Homebrew can also load the sibling formula when checking conflicts.
+If Homebrew requires formula trust, review the two files in `Formula/` and run the following before installation. Homebrew can also load the sibling formula when checking conflicts.
 
 ```sh
 brew trust --formula mieweb/chimeradb/chimeradb mieweb/chimeradb/chimeradb@10.11
 ```
+
+Install and start the MariaDB 11.8 formula. For MariaDB 10.11, substitute `mieweb/chimeradb/chimeradb@10.11` in both commands.
+
+```sh
+brew install mieweb/chimeradb/chimeradb
+brew services start mieweb/chimeradb/chimeradb
+```
+
+Run `chimeradb status` to check readiness. First startup initializes the database after Homebrew returns. If it is still starting, wait a few seconds and retry.
 
 The service initializes its own data directory and listens on loopback, using SQL port 3306 and Mongo port 27017. If another service uses either port, edit `$(brew --prefix)/etc/chimeradb.cnf` before starting. For MariaDB 10.11, the file is `chimeradb@10.11.cnf`.
 
